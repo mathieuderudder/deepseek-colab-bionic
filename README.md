@@ -2,7 +2,7 @@
 
 One double-click starts an uncensored build of DeepSeek V4.1 Flash on a Google Colab machine (paid from **your own** Colab compute units), loads it with [Strata](https://github.com/Niko1221/Strata), and makes it available on your PC at `http://127.0.0.1:18123/v1`. It also adds the model to LM Studio Bionic. A local dashboard (English and Dutch) shows progress, tokens per second, time left and your remaining units.
 
-> **Status:** new. The download, the Google sign-in and the start and stop logic have been tested; a complete run with answers from the model has not been confirmed yet.
+> **Status:** new. One complete run has worked (23 December 2026): the website machine was taken over, and the model answered about 14 minutes later. Google gave a 40 GB A100 instead of the 80 GB one, and that was slow: roughly 1 to 4 tokens per second, on only a handful of questions. Speed on an 80 GB A100 or a G4 has not been measured yet. Check the code it writes: one of two small coding answers contained a bug.
 >
 > Unofficial hobby project, not affiliated with Google, DeepSeek, LM Studio, Strata or AtomicChat.
 
@@ -27,7 +27,7 @@ Keep the black window open while you chat. Click **Stop the machine** when you a
 
 | | |
 |---|---|
-| Machine | The connect page asks for an A100 with high RAM; change it under **Runtime > Change runtime type** if you like (G4 also fits). **Keep trying automatically** skips the website and asks for a G4, A100 (80 or 40 GB) and H100 in turn for up to an hour. On our test evening that route kept answering "full" while the website did give an A100. |
+| Machine | The connect page asks for an A100 with high RAM, but Google may give the smaller 40 GB one without saying so (the dashboard shows which you got); change it under **Runtime > Change runtime type** if you like (G4 also fits). **Keep trying automatically** skips the website and asks for a G4, A100 (80 or 40 GB) and H100 in turn for up to an hour. On our test evening that route kept answering "full" while the website did give an A100. |
 | Cost | A100 80 GB: about 13 units per hour (seen December 2026). Other machines have other rates, and the H100 rate is not known yet. The dashboard shows the rate once the machine is on. |
 | Start-up | The model (about 240 GB) is downloaded and loaded again on every start, because Colab wipes the machine when it stops. |
 | Privacy | Your prompts go to your own Colab machine over an SSH connection made by Google's official [Colab CLI](https://github.com/googlecolab/google-colab-cli). The model port is not public. |
