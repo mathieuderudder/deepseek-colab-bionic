@@ -19,7 +19,6 @@ CONNECT_PAGE = "https://colab.research.google.com/github/mathieuderudder/deepsee
 MACHINES = {                    # asked in this order
     "G4": ["--gpu", "G4"],
     "A100 80 GB": ["--gpu", "A100", "--high-mem"],
-    "A100 40 GB": ["--gpu", "A100"],
     "H100": ["--gpu", "H100"],
 }
 WAIT_FOR_MACHINE = 3600
@@ -193,6 +192,9 @@ class Starter:
         end = time.time() + WAIT_FOR_MACHINE
         while time.time() < end:
             out = self.run([*ADOPT, "take", SESSION, *before], stoppable=False)[1]
+            if "SMALL" in out:
+                self.notice = "small"
+                self.say("Google gave the small 40 GB A100; it was given back")
             if "MACHINE " in out:
                 self.machine = {"gpu": out.split("MACHINE ")[1].split()[0]}
                 self.say(f"Using the {self.machine['gpu']} from the Colab website")

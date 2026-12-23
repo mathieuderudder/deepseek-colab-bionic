@@ -27,7 +27,7 @@ Keep the black window open while you chat. Click **Stop the machine** when you a
 
 | | |
 |---|---|
-| Machine | The connect page asks for an A100 with high RAM, but Google may give the smaller 40 GB one without saying so (the dashboard shows which you got); change it under **Runtime > Change runtime type** if you like (G4 also fits). **Keep trying automatically** skips the website and asks for a G4, A100 (80 or 40 GB) and H100 in turn for up to an hour. On our test evening that route kept answering "full" while the website did give an A100. |
+| Machine | The connect page asks for an A100 with high RAM, but Google may give the smaller 40 GB one without saying so. That one is too slow, so the starter gives it back and asks you to click **Connect** again; change it under **Runtime > Change runtime type** if you like (G4 also fits). **Keep trying automatically** skips the website and asks for a G4, A100 (80 GB) and H100 in turn for up to an hour. On our test evening that route kept answering "full" while the website did give an A100. |
 | Cost | A100 80 GB: about 13 units per hour (seen December 2026). Other machines have other rates, and the H100 rate is not known yet. The dashboard shows the rate once the machine is on. |
 | Start-up | The model (about 240 GB) is downloaded and loaded again on every start, because Colab wipes the machine when it stops. |
 | Privacy | Your prompts go to your own Colab machine over an SSH connection made by Google's official [Colab CLI](https://github.com/googlecolab/google-colab-cli). The model port is not public. |
