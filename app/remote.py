@@ -70,7 +70,7 @@ def prepare():
                                        text=True).strip().splitlines()[0].rsplit(",", 1)
     ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
     report("prepare", gpu=gpu, vram_gb=round(int(mib) / 1024), ram_gb=round(ram))
-    if int(mib) < 39_000 or int(mib) / 1024 + ram < 165:
+    if int(mib) < 39_000 or int(mib) / 1024 + ram < 120:
         fail("This machine is too small for the model.")
     os.makedirs(DIR, exist_ok=True)
     if shutil.disk_usage("/content").free / 1e9 + downloaded_gb() < 245:

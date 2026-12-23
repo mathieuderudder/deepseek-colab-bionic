@@ -26,8 +26,8 @@ Keep the black window open while you chat. Click **Stop the machine** when you a
 
 | | |
 |---|---|
-| Machine | G4 (96 GB) if available, otherwise A100 with high RAM. If Google is full, the starter keeps asking for up to an hour; waiting is free. |
-| Cost | A100 high-RAM: about 13 units per hour (seen December 2026). Colab shows the current rate under *Resources*. |
+| Machine | Asks for a G4 (96 GB), A100 (80 GB, then 40 GB) and H100 in turn. If Google is full, the starter keeps asking for up to an hour; waiting is free. The 40 GB A100 has less memory and is probably slower. |
+| Cost | A100 80 GB: about 13 units per hour (seen December 2026). Other machines have other rates, and the H100 rate is not known yet. The dashboard shows the rate once the machine is on. |
 | Start-up | The model (about 240 GB) is downloaded and loaded again on every start, because Colab wipes the machine when it stops. |
 | Privacy | Your prompts go to your own Colab machine over an SSH connection made by Google's official [Colab CLI](https://github.com/googlecolab/google-colab-cli). The model port is not public. |
 | Safety | If your PC crashes or loses its connection, the machine may keep running and cost units. Check **Runtime > Manage sessions** in Colab. |

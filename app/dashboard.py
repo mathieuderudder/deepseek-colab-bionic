@@ -14,7 +14,12 @@ REMOTE_PORT = 8123
 KEY = Path.home() / ".deepseek-colab" / "colab_ed25519"
 COLAB = [sys.executable, "-m", "colab_cli.cli"]
 SIGNIN = [sys.executable, "-u", str(HERE / "signin.py")]
-MACHINES = [["--gpu", "G4"], ["--gpu", "A100", "--high-mem"]]   # cheapest first
+MACHINES = {                    # asked in this order
+    "G4": ["--gpu", "G4"],
+    "A100 80 GB": ["--gpu", "A100", "--high-mem"],
+    "A100 40 GB": ["--gpu", "A100"],
+    "H100": ["--gpu", "H100"],
+}
 WAIT_FOR_MACHINE = 3600
 RETRY_PAUSE = 30
 MAX_HOURS = 12
@@ -50,6 +55,7 @@ class Starter:
         self.progress, self.machine, self.metrics = {}, {}, None
         self.since = self.deadline = self.start_balance = None
         self.notice = None
+        self.refused = set()
 
     # ---- helpers
 
@@ -172,10 +178,12 @@ class Starter:
         self.usage()
 
     def ask_google(self):
-        for kind in MACHINES:
+        for name, kind in MACHINES.items():
+            if name in self.refused:
+                continue
             self.check()
-            self.machine = {"asked": kind[1]}
-            self.say(f"Asking Google for a {kind[1]}")
+            self.machine = {"asked": name}
+            self.say(f"Asking Google for: {name}")
             self.creating = True
             try:
                 code, out = self.colab("new", "-s", SESSION, *kind, stoppable=False)
@@ -183,10 +191,12 @@ class Starter:
                 self.creating = False
             self.say(out)
             if code == 0:
-                self.machine = {"gpu": kind[1]}
+                self.machine = {"gpu": name}
                 return True
-            if not BUSY.search(out):
-                raise Failed("refused", out[-300:])
+            if not BUSY.search(out):   # for example: not part of this subscription
+                self.refused.add(name)
+                if len(self.refused) == len(MACHINES):
+                    raise Failed("refused", out[-300:])
         return False
 
     def load_model(self):
