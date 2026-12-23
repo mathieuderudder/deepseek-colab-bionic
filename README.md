@@ -18,7 +18,8 @@ One double-click starts an uncensored build of DeepSeek V4.1 Flash on a Google C
 2. Double-click **`Start DeepSeek.cmd`**. The dashboard opens in your browser.
 3. Choose after how many hours it should stop by itself and click **Start DeepSeek**.
 4. First time only: a Google page opens. Pick the account that has Colab units, tick **Colaboratory**, click **Copy**. The starter reads that code from your clipboard, so there is nothing to paste.
-5. Wait until the dashboard says **DeepSeek is ready**, then pick **DeepSeek V4.1 Flash (Colab)** in Bionic.
+5. Colab opens in your browser. Click **Connect** at the top right and leave that tab open; the starter takes the machine over.
+6. Wait until the dashboard says **DeepSeek is ready**, then pick **DeepSeek V4.1 Flash (Colab)** in Bionic.
 
 Keep the black window open while you chat. Click **Stop the machine** when you are done, or close the black window: both shut the machine down and stop the costs. Closing only the browser tab does not.
 
@@ -26,7 +27,7 @@ Keep the black window open while you chat. Click **Stop the machine** when you a
 
 | | |
 |---|---|
-| Machine | Asks for a G4 (96 GB), A100 (80 GB, then 40 GB) and H100 in turn. If Google is full, the starter keeps asking for up to an hour; waiting is free. The 40 GB A100 has less memory and is probably slower. |
+| Machine | The connect page asks for an A100 with high RAM; change it under **Runtime > Change runtime type** if you like (G4 also fits). **Keep trying automatically** skips the website and asks for a G4, A100 (80 or 40 GB) and H100 in turn for up to an hour. On our test evening that route kept answering "full" while the website did give an A100. |
 | Cost | A100 80 GB: about 13 units per hour (seen December 2026). Other machines have other rates, and the H100 rate is not known yet. The dashboard shows the rate once the machine is on. |
 | Start-up | The model (about 240 GB) is downloaded and loaded again on every start, because Colab wipes the machine when it stops. |
 | Privacy | Your prompts go to your own Colab machine over an SSH connection made by Google's official [Colab CLI](https://github.com/googlecolab/google-colab-cli). The model port is not public. |
@@ -50,6 +51,8 @@ Never share `.deepseek-colab` or the sign-in code.
 | `app/dashboard.py` | PC | Creates the machine, keeps the connection, stops the machine, serves the dashboard |
 | `app/page.html` | PC | The dashboard page |
 | `app/signin.py` | PC | Google sign-in |
+| `app/adopt.py` | PC | Takes over the machine you connected on the Colab website |
+| `connect.ipynb` | Colab website | Page with the right machine type, only used to click Connect |
 | `app/bionic.py` | PC | Adds the model to Bionic |
 | `app/remote.py` | Colab | Downloads and loads the model |
 

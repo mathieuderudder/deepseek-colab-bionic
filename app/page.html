@@ -61,6 +61,7 @@ code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
     <div class="bar" id="bar" hidden><i></i></div>
     <div class="row">
       <button class="main" id="start"></button>
+      <button id="auto"></button>
       <label class="row" id="hoursLabel"><span data-t="stopAfter"></span>
         <select id="hours"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>8</option></select></label>
       <button id="stop"></button>
@@ -102,7 +103,7 @@ code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
 </main>
 <script>
 const T = {
-  nl: { lang: "English", start: "DeepSeek starten", stop: "Machine stoppen", extend: "1 uur langer", test: "Testvraag stellen", testing: "Bezig met antwoorden…",
+  nl: { lang: "English", start: "DeepSeek starten", auto: "Automatisch blijven proberen", stop: "Machine stoppen", extend: "1 uur langer", test: "Testvraag stellen", testing: "Bezig met antwoorden…",
     stopAfter: "Stopt vanzelf na (uur)", speed: "Snelheid", tps: "tokens per seconde", doing: "Nu bezig met", average: "Gemiddeld", answers: "Antwoorden", tokens: "Geschreven tokens",
     left: "Stopt vanzelf over", running: "Machine staat aan", balance: "Tegoed over", used: "Deze sessie verbruikt", rate: "Verbruik per uur", lasts: "Genoeg voor nog", machine: "Google-machine",
     gpu: "Videokaart", util: "Belasting", vram: "Videogeheugen", connect: "Verbinding", otherApps: "Andere apps kunnen verbinden via", testTitle: "Antwoord op de testvraag", log: "Technisch logboek",
@@ -111,11 +112,12 @@ const T = {
     bionic: { linked: "Kies in Bionic het model “DeepSeek V4.1 Flash (Colab)”. Zie je het niet, herstart Bionic dan.", missing: "Bionic is niet gevonden of heeft nog geen externe modellen.", consent: "Zet in Bionic eerst zelf externe API-modellen aan en start daarna opnieuw.", error: "De modellenlijst van Bionic kon niet worden aangepast." },
     other: "Let op: er draait nog een andere Colab-machine op je account, en die kost ook tegoed. Je vindt hem in Colab bij Runtime > Sessies beheren.",
     phases: {
-      idle: ["Klaar om te starten", "De machine draait op je eigen Colab-tegoed. Zolang hij uit staat, kost het niets."],
+      idle: ["Klaar om te starten", "Na het starten opent Colab en klik je daar één keer op Verbinding maken. De machine draait op je eigen tegoed; zolang hij uit staat, kost het niets."],
       signin: ["Controleren of je bent ingelogd", ""],
       signin_page: ["Log in bij Google", "Er is een Google-pagina geopend. Kies het account met je Colab-tegoed, zet het vinkje bij Colab aan en klik op Copy. Plakken hoeft niet."],
       noscope: ["Het vinkje bij Colab stond uit", "De Google-pagina is opnieuw geopend. Zet het vinkje bij Colab aan en klik op Copy."],
       machine: ["Google om een machine vragen", "Dit kan een paar minuten duren. Wachten kost geen tegoed."],
+      website: ["Klik in Colab op Verbinding maken", "Colab is geopend in je browser; de knop staat rechtsboven. Laat dat tabblad daarna open. De rest gaat vanzelf."],
       full: ["Google heeft nu geen machine vrij", "Ik blijf het tot een uur lang proberen. Wachten kost geen tegoed."],
       prepare: ["De machine wordt klaargezet", "Vanaf nu telt je tegoed."],
       download: ["Het model wordt gedownload", "{0} van {1} GB"],
@@ -127,7 +129,7 @@ const T = {
       refused: ["Google weigerde de aanvraag", "Kijk in het logboek waarom."], connection: ["De verbinding met de machine lukte niet", "De machine is gestopt. Probeer het opnieuw."],
       model: ["Het model kon niet starten", "De machine is gestopt. In het logboek staat waarom."], gone: ["Google heeft de machine beëindigd", "Start opnieuw om verder te gaan."],
       notstopped: ["Let op: de machine kon niet worden gestopt", "Stop hem zelf in Colab bij Runtime > Sessies beheren, anders loopt je tegoed door."], unexpected: ["Er ging iets onverwachts mis", "De machine is gestopt. In het logboek staat meer."] } },
-  en: { lang: "Nederlands", start: "Start DeepSeek", stop: "Stop the machine", extend: "1 hour longer", test: "Ask a test question", testing: "Answering…",
+  en: { lang: "Nederlands", start: "Start DeepSeek", auto: "Keep trying automatically", stop: "Stop the machine", extend: "1 hour longer", test: "Ask a test question", testing: "Answering…",
     stopAfter: "Stops by itself after (hours)", speed: "Speed", tps: "tokens per second", doing: "Doing now", average: "Average", answers: "Answers", tokens: "Tokens written",
     left: "Stops by itself in", running: "Machine has been on", balance: "Units left", used: "Used this session", rate: "Use per hour", lasts: "Enough for another", machine: "Google machine",
     gpu: "Graphics card", util: "Load", vram: "Video memory", connect: "Connection", otherApps: "Other apps can connect through", testTitle: "Answer to the test question", log: "Technical log",
@@ -136,11 +138,12 @@ const T = {
     bionic: { linked: "Pick “DeepSeek V4.1 Flash (Colab)” in Bionic. If it is not listed, restart Bionic.", missing: "Bionic was not found or has no external models yet.", consent: "Switch on external API models in Bionic yourself first, then start again.", error: "Bionic's model list could not be changed." },
     other: "Note: another Colab machine is running on your account, and it uses units too. Find it in Colab under Runtime > Manage sessions.",
     phases: {
-      idle: ["Ready to start", "The machine runs on your own Colab units. While it is off, it costs nothing."],
+      idle: ["Ready to start", "After you start, Colab opens and you click Connect there once. The machine runs on your own units; while it is off, it costs nothing."],
       signin: ["Checking your sign-in", ""],
       signin_page: ["Sign in to Google", "A Google page has opened. Pick the account with your Colab units, tick Colab and click Copy. You don't need to paste anything."],
       noscope: ["The Colab box was not ticked", "The Google page has opened again. Tick Colab and click Copy."],
       machine: ["Asking Google for a machine", "This can take a few minutes. Waiting costs nothing."],
+      website: ["Click Connect in Colab", "Colab has opened in your browser; the button is at the top right. Leave that tab open afterwards. The rest happens by itself."],
       full: ["Google has no free machine right now", "I'll keep trying for up to an hour. Waiting costs nothing."],
       prepare: ["Setting up the machine", "Your units count from now on."],
       download: ["Downloading the model", "{0} of {1} GB"],
@@ -161,14 +164,14 @@ const memory = (m, id) => { $(id).textContent = m.used ? `${num(m.used / 2 ** 30
 function words() {
   const t = T[lang]; document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
-  for (const id of ["lang", "start", "stop", "extend", "test"]) $(id).textContent = t[id];
+  for (const id of ["lang", "start", "auto", "stop", "extend", "test"]) $(id).textContent = t[id];
   $("chart").setAttribute("aria-label", `${t.speed} (${t.tps})`);
 }
 function draw(s) {
   const t = T[lang], on = !["idle", "error"].includes(s.phase), ready = s.phase === "ready";
   let [title, text] = s.phase === "error" ? t.errors[s.error] || t.errors.unexpected
     : s.phase === "signin" && s.notice ? t.phases[s.notice === "noscope" ? "noscope" : "signin_page"]
-    : s.phase === "machine" && s.notice === "full" ? t.phases.full : t.phases[s.phase];
+    : s.phase === "machine" && s.notice ? t.phases[s.notice] : t.phases[s.phase];
   if (s.phase === "download") text = fill(text, num(s.progress.done_gb), num(s.progress.total_gb));
   if (s.phase === "load") text = fill(text, num(s.progress.read_gb));
   if ($("title").textContent !== title) $("title").textContent = title;
@@ -177,7 +180,7 @@ function draw(s) {
   $("steps").innerHTML = t.steps.map((n, i) => `<li class="${step == null ? "" : i < step || ready ? "done" : i === step ? "now" : ""}"${i === step ? ' aria-current="step"' : ""}>${n}</li>`).join("");
   $("bar").hidden = s.phase !== "download";
   if (s.phase === "download") $("bar").firstElementChild.style.width = `${100 * s.progress.done_gb / s.progress.total_gb}%`;
-  $("start").hidden = $("hoursLabel").hidden = on; $("stop").hidden = !on; $("stop").disabled = s.phase === "stopping";
+  $("start").hidden = $("auto").hidden = $("hoursLabel").hidden = on; $("stop").hidden = !on; $("stop").disabled = s.phase === "stopping";
   $("extend").hidden = s.left_s == null; $("test").hidden = !ready;
   $("other").hidden = !s.other_machines; $("other").textContent = t.other;
   $("tps").textContent = num(s.live.tok_s ?? s.last_tok_s, 1);
@@ -196,10 +199,11 @@ function draw(s) {
 }
 async function refresh() {
   try { last = await (await fetch("/api/state")).json(); draw(last); }
-  catch { $("title").textContent = T[lang].unknown; $("text").textContent = T[lang].unknownText; for (const id of ["start", "stop", "extend", "test", "hoursLabel"]) $(id).hidden = true; }
+  catch { $("title").textContent = T[lang].unknown; $("text").textContent = T[lang].unknownText; for (const id of ["start", "auto", "stop", "extend", "test", "hoursLabel"]) $(id).hidden = true; }
 }
 const post = (path, body = {}) => fetch("/api/" + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Dashboard": "1" }, body: JSON.stringify(body) });
-$("start").onclick = async () => { $("testBox").hidden = true; await post("start", { hours: +$("hours").value }); refresh(); };
+const begin = website => async () => { $("testBox").hidden = true; await post("start", { hours: +$("hours").value, website }); refresh(); };
+$("start").onclick = begin(true); $("auto").onclick = begin(false);
 $("stop").onclick = async () => { await post("stop"); refresh(); };
 $("extend").onclick = async () => { await post("extend"); refresh(); };
 $("test").onclick = async () => {

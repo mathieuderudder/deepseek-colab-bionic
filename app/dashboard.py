@@ -14,6 +14,8 @@ REMOTE_PORT = 8123
 KEY = Path.home() / ".deepseek-colab" / "colab_ed25519"
 COLAB = [sys.executable, "-m", "colab_cli.cli"]
 SIGNIN = [sys.executable, "-u", str(HERE / "signin.py")]
+ADOPT = [sys.executable, str(HERE / "adopt.py")]
+CONNECT_PAGE = "https://colab.research.google.com/github/mathieuderudder/deepseek-colab-bionic/blob/main/connect.ipynb"
 MACHINES = {                    # asked in this order
     "G4": ["--gpu", "G4"],
     "A100 80 GB": ["--gpu", "A100", "--high-mem"],
@@ -114,7 +116,7 @@ class Starter:
 
     # ---- the steps
 
-    def start(self, hours):
+    def start(self, hours, website=False):
         with self.lock:
             if self.thread and self.thread.is_alive():
                 return False
@@ -122,7 +124,7 @@ class Starter:
             self.stop_event.clear()
             self.speeds.clear()
             self.phase = "signin"
-            self.thread = threading.Thread(target=self.work, args=(hours,), daemon=True)
+            self.thread = threading.Thread(target=self.work, args=(hours, website), daemon=True)
             self.thread.start()
             return True
 
@@ -136,10 +138,10 @@ class Starter:
         if child and child.poll() is None:
             child.kill()
 
-    def work(self, hours):
+    def work(self, hours, website):
         try:
             self.prepare_pc()
-            self.get_machine(hours)
+            self.get_machine(hours, website)
             self.load_model()
             self.keep_connected()
         except Stopped:
@@ -162,9 +164,11 @@ class Starter:
             self.colab("logout", stoppable=False)
             raise Failed("signin", out[-300:])
 
-    def get_machine(self, hours):
+    def get_machine(self, hours, website):
         self.phase = "machine"
-        if not self.exists():
+        if not self.exists() and website:
+            self.use_website_machine()
+        elif not self.exists():
             end = time.time() + WAIT_FOR_MACHINE
             while not self.ask_google():
                 if time.time() > end:
@@ -176,6 +180,25 @@ class Starter:
         self.deadline = self.since + hours * 3600
         self.start_balance = self.balance
         self.usage()
+
+    def use_website_machine(self):
+        """You click Connect on the Colab website; that machine is taken over here. Machines that already ran are left alone."""
+        self.notice = "website"
+        code, out = self.run([*ADOPT, "list"])
+        if code:
+            raise Failed("connection", out[-300:])
+        before = out.split()
+        webbrowser.open(CONNECT_PAGE)
+        self.say("Waiting for a machine from the Colab website")
+        end = time.time() + WAIT_FOR_MACHINE
+        while time.time() < end:
+            out = self.run([*ADOPT, "take", SESSION, *before], stoppable=False)[1]
+            if "MACHINE " in out:
+                self.machine = {"gpu": out.split("MACHINE ")[1].split()[0]}
+                self.say(f"Using the {self.machine['gpu']} from the Colab website")
+                return
+            self.pause(5)
+        raise Failed("full")
 
     def ask_google(self):
         for name, kind in MACHINES.items():
@@ -368,7 +391,7 @@ class Page(BaseHTTPRequestHandler):
             return self.answer(400, {})
         if self.path == "/api/start":
             STARTER.bionic = bionic.link(MODEL_PORT)
-            return self.answer(200, {"ok": STARTER.start(hours)})
+            return self.answer(200, {"ok": STARTER.start(hours, body.get("website") is True)})
         if self.path == "/api/stop":
             STARTER.stop()
             return self.answer(200, {"ok": True})
