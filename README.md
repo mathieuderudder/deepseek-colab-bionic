@@ -2,7 +2,7 @@
 
 One double-click starts an uncensored build of DeepSeek V4.1 Flash on a Google Colab machine (paid from **your own** Colab compute units), loads it with [Strata](https://github.com/Niko1221/Strata), and makes it available on your PC at `http://127.0.0.1:18123/v1`. It also adds the model to LM Studio Bionic. A local dashboard (English and Dutch) shows progress, tokens per second, time left and your remaining units.
 
-> **Status:** new. One complete run has worked (23 December 2026): the website machine was taken over, and the model answered about 14 minutes later. Google gave a 40 GB A100 instead of the 80 GB one, and that was slow: roughly 1 to 4 tokens per second, on only a handful of questions. Speed on an 80 GB A100 or a G4 has not been measured yet. Check the code it writes: one of two small coding answers contained a bug.
+> **Status:** new. Tried in one night (23-24 December 2026), on a handful of questions. A100 80 GB: 7 to 24 tokens per second. With the model's lookup table on the machine's local SSD, a 14,000-token message (what LM Studio Bionic sends with a first question) takes about 17 seconds to read instead of 141, and a follow-up about 1 second. That was measured after moving the table by hand; the starter now downloads straight to that SSD, but a complete start that way has not been tried yet. A100 40 GB: 1 to 4 tokens per second, too slow. Check the code it writes: one of the small coding answers contained a bug.
 >
 > Unofficial hobby project, not affiliated with Google, DeepSeek, LM Studio, Strata or AtomicChat.
 

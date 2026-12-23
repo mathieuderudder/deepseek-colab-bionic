@@ -2,7 +2,9 @@
 import fcntl, json, os, shutil, subprocess, sys, threading, time, urllib.request
 
 PORT = 8123  # Colab itself uses 8080
-DIR = "/content/deepseek"
+# The A100 80 GB comes with an empty local SSD. The model looks up many small pieces, and Colab's normal disk is slow at that.
+FAST = "/mnt/local-scratch"
+DIR = FAST + "/deepseek" if os.path.ismount(FAST) and shutil.disk_usage(FAST).total > 300e9 else "/content/deepseek"
 MODEL = "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M"
 TOTAL_GB = 240.5
 HOME = os.path.expanduser("~")
@@ -13,6 +15,10 @@ LOG = "/content/strata.log"
 os.environ["PATH"] = f"{HOME}/.local/bin:/usr/local/bin:/opt/bin:" + os.environ.get("PATH", "/usr/bin:/bin")
 os.environ["LD_LIBRARY_PATH"] = "/usr/lib64-nvidia:" + os.environ.get("LD_LIBRARY_PATH", "")
 os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+os.environ["DS4_ENGRAM_THREADS"] = "64"  # keeps the SSD busy while the model looks things up
+# Remember conversations, so a follow-up message is not read from the start again.
+os.environ["STRATA_DS4_SLOT_KEEP"] = "1"
+os.environ["STRATA_DS4_SLOT_DIR"] = os.path.dirname(DIR) + "/conversations"
 
 
 def report(phase, **values):
@@ -73,7 +79,7 @@ def prepare():
     if int(mib) < 39_000 or int(mib) / 1024 + ram < 120:
         fail("This machine is too small for the model.")
     os.makedirs(DIR, exist_ok=True)
-    if shutil.disk_usage("/content").free / 1e9 + downloaded_gb() < 245:
+    if shutil.disk_usage(DIR).free / 1e9 + downloaded_gb() < 245:
         fail("Not enough disk space on this machine.")
     if not os.path.exists(STRATA):
         sh("curl -fsSL https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o /tmp/strata.sh && sh /tmp/strata.sh")
